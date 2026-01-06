@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar Clase</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            padding-top: 50px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            width: 500px;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+
+        .info {
+            background: #eef2f7;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .btn-save {
+            background: #27ae60;
+            color: white;
+            padding: 12px;
+            width: 100%;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            font-size: 1rem;
+        }
+
+        .btn-cancel {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            color: #7f8c8d;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>✏️ Detallar Clase</h2>
+
+        <div class="info">
+            <strong>Materia:</strong> {{ clase.carga.materia.nombre }}<br>
+            <strong>Fecha:</strong> {{ clase.fecha }} a las {{ clase.hora_inicio }}<br>
+            <strong>Aula:</strong> {{ clase.aula.nombre }}
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <label>Rama / Tema Específico:</label>
+            {{ form.tema }}
+            <small style="color:#888;">Ej: "Tema Médico", "Introducción al Área"</small>
+
+            <label>Persona Designada (Profesor o Invitado):</label>
+            {{ form.encargado }}
+
+            <label>Estado de la Clase:</label>
+            {{ form.estado }}
+
+            <button type="submit" class="btn-save">💾 Guardar Cambios</button>
+            <a href="{% url 'panel_profesor' %}" class="btn-cancel">Cancelar</a>
+        </form>
+    </div>
+
+</body>
+</html>

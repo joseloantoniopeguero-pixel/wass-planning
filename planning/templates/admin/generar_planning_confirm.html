@@ -1,0 +1,13 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div style="padding: 20px;">
+    <h2 style="color: #2c3e50;">🚀 Configurar Distribución Masiva</h2>
+    <form action="{% url 'procesar_generacion' %}" method="post" style="background:white; padding:30px; border-radius:8px; border:1px solid #ddd;">
+        {% csrf_token %}
+        <p>Elija el rango de fechas donde se repartirán todos los temas de las materias asignadas.</p>
+        <div style="margin:20px 0;">{{ form.as_p }}</div>
+        <input type="submit" value="Iniciar Generación de Planning" style="background:#27ae60; color:white; padding:12px 20px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">
+        <a href="javascript:history.back()" style="margin-left:15px; color:#999;">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

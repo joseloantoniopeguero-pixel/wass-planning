@@ -1,0 +1,31 @@
+# Extensiones de Python y carpetas temporales
+*.py[cod]
+__pycache__/
+*.so
+.python-version
+
+# Entornos virtuales
+venv/
+.venv/
+env/
+bin/
+lib/
+include/
+
+# Base de datos local (Ignorada para la web)
+db.sqlite3
+db.sqlite3-journal
+
+# Archivos de configuración de editores (SOLUCIÓN AL ERROR)
+.vs/
+.vscode/
+*.swp
+*.swo
+
+# Archivos estáticos y entorno
+staticfiles/
+.env
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db

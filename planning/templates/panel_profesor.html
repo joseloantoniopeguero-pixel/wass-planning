@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Docente - Wass Planning</title>
+    <style>
+        :root {
+            --primary: #1a2a6c;
+            --accent: #1877f2;
+            --bg: #f0f2f5;
+            --white: #ffffff;
+            --text: #333333;
+            --muted: #666666;
+            --success-bg: #d4edda;
+            --success-text: #155724;
+            --warning-bg: #fff3cd;
+            --warning-text: #856404;
+            --shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            padding: 20px;
+            margin: 0;
+            color: var(--text);
+        }
+
+        .header {
+            background: var(--primary);
+            color: var(--white);
+            padding: 20px 30px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+        }
+
+            .header h1 {
+                margin: 0;
+                font-size: 1.4rem;
+                font-weight: 600;
+            }
+
+        .header-nav {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+            .header-nav a {
+                color: var(--white);
+                text-decoration: none;
+                font-size: 0.9rem;
+                transition: opacity 0.2s;
+            }
+
+        .btn-logout {
+            font-weight: bold;
+            background: rgba(255,255,255,0.1);
+            padding: 8px 15px;
+            border-radius: 6px;
+        }
+
+        .container {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+            .container h3 {
+                margin-top: 0;
+                margin-bottom: 20px;
+                color: var(--primary);
+                border-bottom: 2px solid #f0f2f5;
+                padding-bottom: 10px;
+            }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        th {
+            background: #fafafa;
+            color: var(--muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 15px;
+            text-align: left;
+            border-bottom: 2px solid #eee;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f5f5f5;
+            vertical-align: middle;
+        }
+
+        tr:hover {
+            background-color: #fcfcfc;
+        }
+
+        .session-info strong {
+            display: block;
+            font-size: 1rem;
+        }
+
+        .session-info small {
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        .estado {
+            font-weight: bold;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            display: inline-block;
+        }
+
+            .estado.PENDIENTE {
+                background: var(--warning-bg);
+                color: var(--warning-text);
+            }
+
+            .estado.CONFIRMADA {
+                background: var(--success-bg);
+                color: var(--success-text);
+            }
+
+        .grupo-tag {
+            background: #eef2f7;
+            border: 1px solid #d1d9e6;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin: 2px;
+            display: inline-block;
+            color: #34495e;
+            font-weight: 500;
+        }
+
+        .btn-validar {
+            background: var(--accent);
+            color: var(--white);
+            padding: 10px 18px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-block;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+            .btn-validar:hover {
+                background: #0056b3;
+                transform: scale(1.02);
+            }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>Panel de Gestion: {{ profesor.nombre }}</h1>
+        <nav class="header-nav">
+            <a href="{% url 'calendario_global' %}">📅 Ver Calendario Global</a>
+            <a href="{% url 'logout' %}" class="btn-logout">Cerrar Sesion</a>
+        </nav>
+    </header>
+    <main class="container">
+        <h3>Sesiones para Validar / Confirmadas</h3>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha / Hora</th>
+                        <th>Materia / Tema</th>
+                        <th>Aula</th>
+                        <th>Grupo(s)</th>
+                        <th>Estado</th>
+                        <th>Accion</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for clase in clases %}
+                    <tr>
+                        <td class="session-info">
+                            <strong>{{ clase.fecha|date:"d/m/Y" }}</strong>
+                            <small>{{ clase.hora_inicio|time:"H:i" }}</small>
+                        </td>
+                        <td>
+                            <div style="font-weight: 600;">{{ clase.tema_materia.materia.nombre }}</div>
+                            <div style="font-size: 0.85rem; color: var(--muted);">{{ clase.tema_materia.nombre|default:"Sin tema asignado" }}</div>
+                        </td>
+                        <td>
+                            <span title="Aula asignada">📍 {{ clase.aula.nombre|default:"Por asignar" }}</span>
+                        </td>
+                        <td>
+                            {% if clase.grupo_especifico %}
+                            <span class="grupo-tag" style="background:#fff3cd; color:#856404; border-color:#ffeeba;">
+                                👤 {{ clase.grupo_especifico.nombre }} (Tutorial)
+                            </span>
+                            {% else %}
+                            {% for g in clase.carga.grupos.all %}
+                            <span class="grupo-tag">{{ g.nombre }}</span>
+                            {% empty %}
+                            <small style="color: #ccc;">Sin grupos</small>
+                            {% endfor %}
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="estado {{ clase.estado }}">{{ clase.estado }}</span>
+                        </td>
+                        <td>
+                            <a href="{% url 'editar_clase' clase.id %}" class="btn-validar">✏️ Validar Clase</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" style="text-align:center; padding:60px; color:var(--muted);">
+                            <div style="font-size: 3rem; margin-bottom: 10px;">📅</div>
+                            <p>No tienes sesiones programadas actualmente.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">🔍 Auditoría: Tablero de Conflictos</h2>
+    
+    {% if conflictos %}
+        <div class="alert alert-danger">
+            Se han detectado <b>{{ conflictos|length }}</b> colisiones horarias que requieren atención inmediata.
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Clase A</th>
+                        <th>Clase B</th>
+                        <th>Motivo del Conflicto</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in conflictos %}
+                    <tr>
+                        <td>
+                            <small>{{ item.c1.fecha }} | {{ item.c1.hora_inicio }}</small><br>
+                            <b>{{ item.c1.tema_materia.materia.nombre }}</b>
+                        </td>
+                        <td>
+                            <small>{{ item.c2.fecha }} | {{ item.c2.hora_inicio }}</small><br>
+                            <b>{{ item.c2.tema_materia.materia.nombre }}</b>
+                        </td>
+                        <td class="text-danger font-weight-bold">
+                            {{ item.motivo }}
+                        </td>
+                        <td>
+                            <a href="/admin/planning/clase/{{ item.c1.id }}/change/" class="btn btn-sm btn-primary">Corregir A</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-success text-center">
+            <h3>✅ ¡Todo en orden!</h3>
+            <p>No se detectaron solapamientos en el planning actual.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

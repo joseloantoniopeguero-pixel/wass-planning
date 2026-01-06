@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Datos | Wass Planning</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --dark: #34495e;
+            --bg: #f4f7f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            color: var(--primary);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-full {
+            grid-column: span 2;
+            border-top: 4px solid var(--warning);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            font-size: 1.2em;
+            color: var(--primary);
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        select, input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.95em;
+            text-decoration: none;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: white;
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        .btn-dark {
+            background-color: var(--dark);
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .badge-info {
+            background: #e8f4fd;
+            color: #2980b9;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .nav-links {
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+            .nav-links a {
+                color: var(--accent);
+                text-decoration: none;
+                font-weight: bold;
+            }
+
+        .btn-group-row {
+            display: flex;
+            gap: 10px;
+            margin-top: auto;
+        }
+
+        /* Estilo para el contenedor de filtro de proyecto */
+        #proyecto_select_group {
+            background: #fdf2e9;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 5px solid var(--warning);
+            margin-bottom: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card-full {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="nav-links">
+            <a href="/admin/">← Volver al Panel Admin</a>
+            <a href="{% url 'calendario_global' %}">📅 Ver Calendario General</a>
+        </div>
+
+        <header>
+            <h1>Centro de Gestión de Datos</h1>
+            <p style="color:#7f8c8d;">Mantenimiento masivo y auditoría del ecosistema Wass Planning</p>
+        </header>
+
+        {% if messages %}
+        <ul style="list-style: none; padding: 0; margin-bottom: 20px;">
+            {% for message in messages %}
+            <li style="padding: 15px; background: #d4edda; color: #155724; border: 1px solid #c3e6cb; border-radius: 6px; margin-bottom: 5px;">
+                {{ message }}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        <div class="grid">
+            <div class="card">
+                <h2>📥 Importar / Actualizar</h2>
+                <div class="badge-info">
+                    Sube un Excel con IDs para <b>actualizar</b> registros existentes o sin IDs para <b>crear</b> nuevos.
+                </div>
+
+                <form action="{% url 'importar_datos_pro' %}" method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label>Tipo de Recurso:</label>
+                        <select name="modelo_destino" required>
+                            <option value="" disabled selected>--- Selecciona Recurso ---</option>
+                            {% for mod in modelos %}
+                            <option value="{{ mod.id }}">{{ mod.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Archivo Excel (.xlsx)</label>
+                        <input type="file" name="archivo" accept=".xlsx, .xls" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-success" style="width: 100%;">Procesar Importación Masiva</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>📤 Exportar para Edición</h2>
+                <p style="font-size: 0.9em; color: #666;">Obtén el formato técnico necesario para editar datos en Excel y re-importarlos.</p>
+
+                <form action="{% url 'exportar_datos_pro' %}" method="post" id="exportForm">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label>Recurso a Exportar:</label>
+                        <select name="modelo_exportar" id="modelo_exportar" required onchange="toggleProyectoSelect()">
+                            <option value="" disabled selected>--- Selecciona Recurso ---</option>
+                            <option value="periodos">📅 Días No Lectivos / Festivos</option>
+                            <option value="profesores">👨‍🏫 Profesores</option>
+                            <option value="materias">📚 Materias y Temas (Alianza)</option>
+                            <option value="grupos">👥 Grupos</option>
+                            <option value="aulas">📍 Aulas</option>
+                            <option value="proyectos">⚙️ Planning de Proyectos</option>
+                        </select>
+                    </div>
+
+                    <div id="proyecto_select_group" style="display: none;">
+                        <label>¿Filtrar por Proyecto específico?</label>
+                        <select name="proyecto_id">
+                            <option value="all">--- Descargar Todos los Proyectos ---</option>
+                            {% for p in proyectos %}
+                            <option value="{{ p.id }}">{{ p.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 15px;">Descargar Excel Técnico</button>
+                </form>
+
+                <div class="btn-group-row">
+                    <a href="{% url 'exportar_pdf' %}" class="btn btn-danger" style="flex: 1; font-size: 0.8em;">📄 PDF Reporte</a>
+                    <a href="{% url 'exportar_excel_real' %}" class="btn btn-dark" style="flex: 1; font-size: 0.8em;">📊 Excel Admin</a>
+                </div>
+            </div>
+
+            <div class="card card-full">
+                <h2>🛠️ Herramientas de Auditoría y Control Profesional</h2>
+                <p style="color: #555; margin-bottom: 20px;">Utiliza estas herramientas para garantizar la integridad de tu planificación académica.</p>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <h4 style="margin: 0 0 10px 0; color: var(--warning);">🔍 Tablero de Conflictos</h4>
+                        <p style="font-size: 0.85em; color: #7f8c8d;">Escanea todo el calendario en busca de profesores ocupados, aulas duplicadas o grupos con solapamientos horitarios.</p>
+                        <a href="{% url 'tablero_conflictos' %}" class="btn btn-warning" style="width: 85%;">Ejecutar Auditoría de Choques</a>
+                    </div>
+
+                    <div>
+                        <h4 style="margin: 0 0 10px 0; color: var(--dark);">💾 Backup Maestro</h4>
+                        <p style="font-size: 0.85em; color: #7f8c8d;">Descarga un único archivo Excel con todas las tablas del sistema. Es tu seguro de vida antes de realizar cambios masivos.</p>
+                        <a href="{% url 'exportar_backup_total' %}" class="btn btn-dark" style="width: 90%;">Descargar Backup Total</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleProyectoSelect() {
+        const modelo = document.getElementById("modelo_exportar").value;
+        const group = document.getElementById("proyecto_select_group");
+
+        // Si el modelo es 'proyectos', mostramos el filtro, de lo contrario lo ocultamos
+        if (modelo === "proyectos") {
+        group.style.display = "block";
+        } else {
+        group.style.display = "none";
+        }
+        }
+
+        // Ejecutar al cargar por si hay una selección previa del navegador
+        window.onload = toggleProyectoSelect;
+    </script>
+
+</body>
+</html>

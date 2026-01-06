@@ -1,0 +1,349 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validacion de Sesion - Wass Planning</title>
+    <style>
+        :root {
+            --primary: #1a2a6c;
+            --secondary: #34495e;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --bg: #f4f6f9;
+            --white: #ffffff;
+            --border: #ddd;
+            --shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg);
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+            color: var(--secondary);
+        }
+
+        .card {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 650px; /* Un poco más ancho para comodidad */
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        h2 {
+            color: var(--primary);
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+            list-style: none;
+            padding: 0;
+        }
+
+        .message {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+            .message.error {
+                background: #fdeaea;
+                color: #c0392b;
+                border: 1px solid var(--danger);
+            }
+
+            .message.success {
+                background: #eafaf1;
+                color: #27ae60;
+                border: 1px solid var(--success);
+            }
+
+        /* Estilo para los errores de validación de campos */
+        .errorlist {
+            color: var(--danger);
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin: 5px 0 0 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .info-header {
+            background: #f8f9fa;
+            padding: 18px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 5px solid var(--primary);
+            line-height: 1.6;
+        }
+
+        .tag-grupo {
+            background: var(--white);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            border: 1px solid var(--border);
+            margin-right: 5px;
+            display: inline-block;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--primary);
+            text-transform: uppercase;
+        }
+
+        .form-input, .form-select, select, textarea, input[type="text"], input[type="date"], input[type="time"], input[type="email"] {
+            width: 100%;
+            padding: 12px;
+            margin-top: 6px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            background-color: #fff;
+        }
+
+        /* Resaltar campos que están vacíos y son obligatorios */
+        input:required {
+            border-left: 3px solid var(--danger);
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .btn-radar {
+            background: var(--secondary);
+            color: var(--white);
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: 0.3s;
+        }
+
+            .btn-radar:hover {
+                background: var(--primary);
+            }
+
+        .sugerencias {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+            max-height: 220px;
+            overflow-y: auto;
+            padding: 5px;
+        }
+
+        .chip {
+            background: var(--white);
+            border: 1.5px solid var(--primary);
+            padding: 10px 5px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            text-align: center;
+            color: var(--primary);
+            font-weight: 700;
+            transition: all 0.2s;
+        }
+
+            .chip:hover {
+                background: var(--primary);
+                color: var(--white);
+            }
+
+        .btn-save {
+            background: var(--success);
+            color: var(--white);
+            padding: 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 30px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+        }
+
+            .btn-save:hover {
+                background: #219150;
+                transform: translateY(-2px);
+            }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            color: #7f8c8d;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 700;
+            transition: 0.3s;
+        }
+
+            .btn-back:hover {
+                color: var(--danger);
+            }
+
+        .footer-actions {
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <div class="header-top">
+            <h2>✅ Validar mi Sesión</h2>
+            <a href="{% url 'panel_profesor' %}" class="btn-back">✕ Cancelar y Volver</a>
+        </div>
+
+        {% if messages %}
+        <ul class="messages">{% for message in messages %}<li class="message {{ message.tags }}">{{ message }}</li>{% endfor %}</ul>
+        {% endif %}
+
+        <div class="info-header">
+            <div><strong>ID Carga:</strong> #{{ clase.carga.id }}</div>
+            <div style="margin-top: 8px;">
+                <strong>Materia:</strong> {{ clase.tema_materia.materia.nombre }}
+            </div>
+            <div style="margin-top: 8px;">
+                <strong>Destinatarios:</strong>
+                {% if clase.grupo_especifico %}
+                <span class="tag-grupo" style="background:#d35400; color:white; border:none;">
+                    👤 {{ clase.grupo_especifico.nombre }} (Tutorial)
+                </span>
+                {% else %}
+                {% for g in clase.carga.grupos.all %}
+                <span class="tag-grupo">{{ g.nombre }}</span>
+                {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+
+        <form method="post" id="form-validacion" novalidate>
+            {% csrf_token %}
+
+            <button type="button" class="btn-radar" onclick="activarRadar()">
+                <span>📡</span> Radar: Sugerir Horarios Libres
+            </button>
+            <div id="radar-status" class="status-radar" style="text-align:center; margin-top:10px; font-size:0.8rem;"></div>
+            <div id="opciones-sugeridas" class="sugerencias"></div>
+
+            <label>Tema de la Sesión:</label>
+            {{ form.tema_materia }}
+            {{ form.tema_materia.errors }}
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div>
+                    <label>📅 Fecha:</label>
+                    {{ form.fecha }}
+                    {{ form.fecha.errors }}
+                </div>
+                <div>
+                    <label>⏰ Hora:</label>
+                    {{ form.hora_inicio }}
+                    {{ form.hora_inicio.errors }}
+                </div>
+            </div>
+
+            <label>👤 Profesor / Encargado:</label>
+            {{ form.encargado }}
+            {{ form.encargado.errors }}
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div>
+                    <label>📞 Teléfono:</label>
+                    {{ form.telefono_encargado }}
+                    {{ form.telefono_encargado.errors }}
+                </div>
+                <div>
+                    <label>📧 Email de contacto:</label>
+                    {{ form.email_encargado }}
+                    {{ form.email_encargado.errors }}
+                </div>
+            </div>
+
+            <label>📝 Observaciones:</label>
+            {{ form.comentarios }}
+            {{ form.comentarios.errors }}
+
+            <button type="submit" class="btn-save">Confirmar Datos y Finalizar</button>
+
+            <div class="footer-actions">
+                <a href="{% url 'panel_profesor' %}" class="btn-back">⬅ Abandonar y volver al listado</a>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        async function activarRadar() {
+            const status = document.getElementById('radar-status');
+            const container = document.getElementById('opciones-sugeridas');
+            status.innerHTML = "🔍 Escaneando disponibilidad...";
+            container.innerHTML = "";
+            const url = `/api/horarios-disponibles/?carga_id={{ clase.carga.id }}&clase_id={{ clase.id }}`;
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                if (!data.opciones || data.opciones.length === 0) {
+                    status.innerHTML = "❌ No se encontraron huecos libres.";
+                } else {
+                    status.innerHTML = "✅ Horarios disponibles sugeridos:";
+                    data.opciones.forEach(opt => {
+                        const div = document.createElement('div');
+                        div.className = 'chip';
+                        div.innerText = opt.label;
+                        div.onclick = () => {
+                            // Los IDs pueden variar según cómo Django renderiza el form,
+                            // pero usualmente son id_nombre_del_campo
+                            const inputFecha = document.getElementById('id_fecha');
+                            const inputHora = document.getElementById('id_hora_inicio');
+                            if(inputFecha) inputFecha.value = opt.fecha_raw;
+                            if(inputHora) inputHora.value = opt.hora_raw;
+                            status.innerHTML = `⭐ Aplicado: ${opt.label}`;
+                        };
+                        container.appendChild(div);
+                    });
+                }
+            } catch (error) {
+                status.innerHTML = "⚠️ Error al conectar con el servidor.";
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Acceso Rápido</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #2c3e50;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 50px;
+        }
+
+        h1 {
+            margin-bottom: 40px;
+        }
+
+        .grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            max-width: 800px;
+        }
+
+        .user-card {
+            background: white;
+            color: #333;
+            width: 200px;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+            .user-card:hover {
+                transform: scale(1.05);
+                background: #f1c40f;
+            }
+
+        .avatar {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .name {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .role {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+
+        .lock-icon {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 1.2rem;
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🚀 Portal de Acceso Rápido</h1>
+    <p>Selecciona tu usuario</p>
+
+    <div class="grid">
+
+        {% for admin in admins %}
+        <a href="{% url 'login_admin_seguro' %}" class="user-card" style="border-top: 5px solid #e74c3c;">
+            <span class="lock-icon">🔒</span>
+            <span class="avatar">👩‍💼</span>
+            <span class="name">ADMINISTRACION</span>
+            <span class="role">Requiere contraseña</span>
+        </a>
+        {% endfor %}
+
+        {% for profe in profesores %}
+        {% if profe.usuario %}
+        <a href="{% url 'entrar_como' profe.usuario.id %}" class="user-card" style="border-top: 5px solid #3498db;">
+            <span class="avatar">👨‍🏫</span>
+            <span class="name">{{ profe.nombre }}</span>
+            <span class="role">Profesor</span>
+        </a>
+        {% endif %}
+        {% endfor %}
+
+    </div>
+
+</body>
+</html>

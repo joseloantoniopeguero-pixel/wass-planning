@@ -1,0 +1,513 @@
+{% extends 'admin/base_site.html' %}
+{% load static %}
+
+{% block content %}
+<div class="calendar-container">
+    <div class="header-controls">
+        <div class="nav-buttons">
+            {% if vista == 'semana' %}
+            <a href="?vista=semana&fecha={{ lunes_previo|date:'Y-m-d' }}{% if q %}&q={{ q }}{% endif %}" class="btn-nav">◀ Anterior</a>
+            {% elif vista == 'mes' %}
+            <a href="?vista=mes&fecha={{ prev_mes|date:'Y-m-d' }}{% if q %}&q={{ q }}{% endif %}" class="btn-nav">◀ Anterior</a>
+            {% elif vista == 'anio' %}
+            <a href="?vista=anio&fecha={{ prev_anio }}-01-01{% if q %}&q={{ q }}{% endif %}" class="btn-nav">◀ Anterior</a>
+            {% endif %}
+
+            <h2 class="current-date">
+                {% if vista == 'semana' %}
+                Semana del {{ lunes_actual|date:"d M" }} al {{ dias_nombres.4.fecha|date:"d M" }}
+                {% elif vista == 'mes' %}
+                {{ fecha_ref|date:"F Y"|capfirst }}
+                {% elif vista == 'anio' %}
+                Año {{ anio_actual }}
+                {% endif %}
+            </h2>
+
+            {% if vista == 'semana' %}
+            <a href="?vista=semana&fecha={{ lunes_sig|date:'Y-m-d' }}{% if q %}&q={{ q }}{% endif %}" class="btn-nav">Siguiente ▶</a>
+            {% elif vista == 'mes' %}
+            <a href="?vista=mes&fecha={{ next_mes|date:'Y-m-d' }}{% if q %}&q={{ q }}{% endif %}" class="btn-nav">Siguiente ▶</a>
+            {% elif vista == 'anio' %}
+            <a href="?vista=anio&fecha={{ next_anio }}-01-01{% if q %}&q={{ q }}{% endif %}" class="btn-nav">Siguiente ▶</a>
+            {% endif %}
+        </div>
+
+        <div class="view-selector">
+            <a href="?vista=semana&fecha={{ fecha_ref|date:'Y-m-d' }}{% if q %}&q={{ q }}{% endif %}" class="btn-view {% if vista == 'semana' %}active{% endif %}">Semana</a>
+            <a href="?vista=mes&fecha={{ fecha_ref|date:'Y-m-d' }}{% if q %}&q={{ q }}{% endif %}" class="btn-view {% if vista == 'mes' %}active{% endif %}">Mes</a>
+            <a href="?vista=anio&fecha={{ fecha_ref|date:'Y-m-d' }}{% if q %}&q={{ q }}{% endif %}" class="btn-view {% if vista == 'anio' %}active{% endif %}">Año</a>
+        </div>
+
+        <div class="search-box">
+            <form method="get" action="">
+                <input type="hidden" name="vista" value="{{ vista }}">
+                <input type="hidden" name="fecha" value="{{ fecha_ref|date:'Y-m-d' }}">
+                <input type="text" id="universal-search" name="q" value="{{ q }}" placeholder="Buscar profesor, grupo, aula...">
+                {% if q %}
+                <a href="?vista={{ vista }}&fecha={{ fecha_ref|date:'Y-m-d' }}" class="clear-search">✖</a>
+                {% endif %}
+                <button type="submit">🔍</button>
+            </form>
+        </div>
+
+        <div class="admin-actions">
+            <a href="{% url 'exportar_excel_real' %}" class="btn-export excel">📊 Excel</a>
+            <a href="{% url 'exportar_pdf' %}" class="btn-export pdf">📄 PDF</a>
+            <a href="{{ url_panel }}" class="btn-panel">{{ texto_panel }}</a>
+        </div>
+    </div>
+
+    {% if vista == 'semana' %}
+    <div class="week-grid-container">
+        <table class="calendar-table">
+            <thead>
+                <tr>
+                    <th class="time-col">Hora</th>
+                    {% for dia in dias_nombres %}
+                    <th class="day-col {% if dia.fecha == hoy %}today{% endif %}">
+                        <span class="day-name">{{ dia.nombre }}</span>
+                        <span class="day-date">{{ dia.fecha|date:"d/m" }}</span>
+                    </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for fila in tabla %}
+                <tr>
+                    <td class="time-slot">{{ fila.hora }}</td>
+                    {% for celda in fila.celdas %}
+                    {% if celda.tipo == 'ocupado' %}
+                    {% elif celda.tipo == 'almuerzo' %}
+                    <td rowspan="{{ celda.rowspan }}" class="lunch-break">
+                        <div class="lunch-content"><span>{{ celda.texto }}</span></div>
+                    </td>
+                    {% elif celda.tipo == 'clase' %}
+                    <td rowspan="{{ celda.rowspan }}" class="class-slot">
+                        <a href="{% url 'editar_clase' celda.objeto.id %}" class="clase-link" target="_blank">
+                            <div class="class-card status-{{ celda.objeto.estado|lower }}">
+                                <div class="class-header">
+                                    <span class="subject">{{ celda.objeto.tema_materia.materia.nombre }}</span>
+                                    <span class="group-badge">
+                                        {% if celda.objeto.grupo_especifico %}{{ celda.objeto.grupo_especifico.nombre }} (T){% else %}General{% endif %}
+                                    </span>
+                                </div>
+                                <div class="class-body">
+                                    <div class="topic">{{ celda.objeto.tema_materia.nombre|truncatechars:30 }}</div>
+                                    <div class="details">
+                                        <span class="room">📍 {{ celda.objeto.aula.nombre }}</span>
+                                        <span class="prof">👤 {{ celda.objeto.encargado }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </td>
+                    {% else %}
+                    <td class="empty-slot"></td>
+                    {% endif %}
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% elif vista == 'mes' %}
+    <div class="month-grid">
+        <div class="month-header-row">
+            <div>Lunes</div><div>Martes</div><div>Miércoles</div><div>Jueves</div><div>Viernes</div><div>Sábado</div><div>Domingo</div>
+        </div>
+        {% for semana in mes_grid %}
+        <div class="month-row">
+            {% for dia in semana %}
+            <div class="day-cell {% if not dia.es_mes_actual %}other-month{% endif %}">
+                <span class="date-number">{{ dia.fecha.day }}</span>
+                <div class="day-events">
+                    {% for clase in dia.clases %}
+                    <a href="{% url 'editar_clase' clase.id %}" class="clase-link">
+                        <div class="mini-event status-{{ clase.estado|lower }}" title="{{ clase.tema_materia.materia.nombre }}">
+                            <span class="time">{{ clase.hora_inicio|time:"H:i" }}</span>
+                            <span class="text">{{ clase.tema_materia.materia.nombre|truncatechars:12 }}</span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+
+    {% elif vista == 'anio' %}
+    <div class="year-grid">
+        {% for mes in meses_anio %}
+        <div class="month-card">
+            <h3>{{ mes.nombre }}</h3>
+            <div class="stat-circle">
+                <span class="stat-number">{{ mes.total }}</span>
+                <span class="stat-label">CLASES</span>
+            </div>
+            <a href="?vista=mes&fecha={{ anio_actual }}-{{ mes.numero }}-01" class="btn-detail">Ver Detalle</a>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .calendar-container {
+        font-family: 'Segoe UI', sans-serif;
+        padding: 20px;
+        background: #f4f6f9;
+        min-height: 100vh;
+    }
+
+    /* Header */
+    .header-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .nav-buttons, .view-selector {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .btn-nav, .btn-view, .btn-panel, .btn-export {
+        padding: 8px 15px;
+        text-decoration: none;
+        border-radius: 4px;
+        font-size: 14px;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-nav {
+        background: #e9ecef;
+        color: #495057;
+    }
+
+    .btn-view {
+        background: white;
+        border: 1px solid #ced4da;
+        color: #495057;
+    }
+
+        .btn-view.active {
+            background: #1a2a6c;
+            color: white;
+            border-color: #1a2a6c;
+        }
+
+    /* BOTONES DE ACCIÓN (COLOR BLANCO FORZADO) */
+    .btn-panel {
+        background: #2d3436;
+        color: #ffffff !important;
+        font-weight: bold;
+    }
+
+    .btn-export {
+        color: #ffffff !important;
+        margin-right: 5px;
+    }
+
+        .btn-export.excel {
+            background: #1f7244;
+        }
+
+        .btn-export.pdf {
+            background: #e74c3c;
+        }
+
+    /* Search */
+    .search-box {
+        position: relative;
+        flex-grow: 1;
+        max-width: 400px;
+        margin: 0 15px;
+    }
+
+        .search-box form {
+            display: flex;
+            align-items: center;
+            border: 1px solid #ced4da;
+            border-radius: 20px;
+            padding: 0 10px;
+            background: white;
+        }
+
+        .search-box input {
+            border: none;
+            padding: 8px;
+            width: 100%;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .search-box button {
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+    /* Semana */
+    .week-grid-container {
+        overflow-x: auto;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .calendar-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        min-width: 1000px;
+    }
+
+        .calendar-table th {
+            background: #f8f9fa;
+            padding: 12px;
+            border-bottom: 2px solid #dee2e6;
+            color: #6c757d;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+        }
+
+        .calendar-table td {
+            border: 1px solid #e9ecef;
+            vertical-align: top;
+            padding: 0;
+            height: 35px;
+        }
+
+    .time-slot {
+        width: 70px;
+        text-align: center;
+        color: #adb5bd;
+        font-size: 12px;
+        background: #fff;
+        border-right: 2px solid #e9ecef;
+        font-weight: bold;
+        padding-top: 8px !important;
+    }
+
+    .lunch-break {
+        background: #f1f3f5;
+        border-top: 2px dashed #ced4da;
+        border-bottom: 2px dashed #ced4da;
+        text-align: center;
+        vertical-align: middle !important;
+        opacity: 0.8;
+    }
+
+    /* Clases */
+    .clase-link {
+        text-decoration: none;
+        color: inherit;
+        display: block;
+        height: 100%;
+    }
+
+    .class-slot {
+        padding: 4px !important;
+    }
+
+    .class-card {
+        background: #e3f2fd;
+        border-left: 4px solid #1a2a6c;
+        padding: 6px;
+        border-radius: 4px;
+        height: 100%;
+        box-sizing: border-box;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        transition: transform 0.2s;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+        .class-card:hover {
+            transform: scale(1.01);
+            z-index: 10;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+    .status-pendiente {
+        background: #fff3cd;
+        border-left-color: #ffc107;
+    }
+
+    .status-confirmada {
+        background: #d4edda;
+        border-left-color: #28a745;
+    }
+
+    .subject {
+        font-weight: 700;
+        color: #2c3e50;
+        font-size: 12px;
+        line-height: 1.2;
+    }
+
+    .details {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        color: #495057;
+        font-weight: 600;
+        margin-top: auto;
+    }
+
+    /* MES */
+    .month-grid {
+        display: grid;
+        gap: 8px;
+    }
+
+    .month-header-row {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        text-align: center;
+        font-weight: bold;
+        background: #2c3e50;
+        color: white;
+        padding: 10px;
+        border-radius: 6px;
+    }
+
+    .month-row {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 8px;
+        height: 140px;
+    }
+
+    .day-cell {
+        background: white;
+        border: 1px solid #e9ecef;
+        padding: 5px;
+        overflow-y: auto;
+        border-radius: 4px;
+    }
+
+        .day-cell.other-month {
+            background: #f9fafb;
+            color: #ced4da;
+        }
+
+    .date-number {
+        font-weight: 800;
+        display: block;
+        margin-bottom: 5px;
+        color: #b2bec3;
+        text-align: right;
+    }
+
+    .mini-event {
+        font-size: 10px;
+        background: #e3f2fd;
+        padding: 3px 5px;
+        margin-bottom: 3px;
+        border-radius: 3px;
+        border-left: 3px solid #1a2a6c;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: flex;
+        justify-content: space-between;
+    }
+
+        .mini-event .time {
+            font-weight: bold;
+            margin-right: 5px;
+        }
+
+    /* ANIO */
+    .year-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+    }
+
+    .month-card {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        transition: transform 0.2s;
+        border: 1px solid #eee;
+    }
+
+        .month-card:hover {
+            transform: translateY(-5px);
+            border-color: #1a2a6c;
+        }
+
+    .stat-circle {
+        width: 80px;
+        height: 80px;
+        background: #e3f2fd;
+        border-radius: 50%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        margin: 15px auto;
+        color: #1a2a6c;
+    }
+
+    .stat-number {
+        font-size: 24px;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .stat-label {
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        margin-top: 2px;
+        opacity: 0.8;
+    }
+
+    @media (max-width: 1024px) {
+        .header-controls {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .search-box {
+            margin: 10px 0;
+            max-width: 100%;
+        }
+    }
+</style>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+<link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+<script>
+    $(function() {
+    $("#universal-search").autocomplete({
+    source: "{% url 'api_buscador_universal' %}",
+    minLength: 2,
+    select: function(event, ui) { window.location.href = ui.item.url; }
+    }).autocomplete("instance")._renderItem = function(ul, item) {
+    return $("<li>").append("<div>" + item.label + "</div>").appendTo(ul);
+    };
+    });
+</script>
+{% endblock %}
